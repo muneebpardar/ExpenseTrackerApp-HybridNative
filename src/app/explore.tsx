@@ -1,180 +1,597 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  StyleSheet,
+  View,
+  ScrollView,
+  Pressable,
+  Platform,
+  StatusBar,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 
-import { ExternalLink } from '@/components/external-link';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
+export default function AnalysisScreen() {
+  const insets = useSafeAreaInsets();
   const theme = useTheme();
+  const router = useRouter();
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
+  // Active filter state matching Figma (Daily, Weekly, Monthly, Yearly)
+  const [activeChartFilter, setActiveChartFilter] = useState<'Daily' | 'Weekly' | 'Monthly' | 'Yearly'>('Daily');
+
+  // Chart data for daily side-by-side bars (Income in teal, Expense in blue)
+  const weeklyChartData = [
+    { day: 'Mon', income: 75, expense: 45, incomeVal: 4500, expenseVal: 2700 },
+    { day: 'Tue', income: 45, expense: 80, incomeVal: 2700, expenseVal: 4800 },
+    { day: 'Wed', income: 90, expense: 35, incomeVal: 5400, expenseVal: 2100 },
+    { day: 'Thu', income: 35, expense: 50, incomeVal: 2100, expenseVal: 3000 },
+    { day: 'Fri', income: 85, expense: 65, incomeVal: 5100, expenseVal: 3900 },
+    { day: 'Sat', income: 25, expense: 20, incomeVal: 1500, expenseVal: 1200 },
+    { day: 'Sun', income: 60, expense: 70, incomeVal: 3600, expenseVal: 4200 },
+  ];
+
+  // Quick stat analysis rows
+  const categoryStats = [
+    {
+      id: 'c1',
+      title: 'Food & Groceries',
+      amount: -12450.00,
+      percent: 42,
+      emoji: '🍔',
+      color: theme.danger,
+      bg: '#FFECEC',
     },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
+    {
+      id: 'c2',
+      title: 'Transport & Fuel',
+      amount: -6800.00,
+      percent: 23,
+      emoji: '🚗',
+      color: theme.secondary,
+      bg: '#E6F0FA',
     },
-  });
+    {
+      id: 'c3',
+      title: 'Monthly Rent',
+      amount: -25000.00,
+      percent: 35,
+      emoji: '🏠',
+      color: '#F5A623',
+      bg: '#FEF6E9',
+    },
+  ];
+
+  const formatCurrency = (val: number) => {
+    const isNegative = val < 0;
+    const absVal = Math.abs(val);
+    return `${isNegative ? '-' : ''}PKR ${absVal.toLocaleString('en-PK', {
+      minimumFractionDigits: 2,
+    })}`;
+  };
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
+    <View style={[styles.mainContainer, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
+
+      {/* 🟢 Top Green Panel */}
+      <View style={[styles.headerBlock, { backgroundColor: theme.primary, paddingTop: insets.top + Spacing.three }]}>
+        <View style={styles.headerInfoRow}>
+          <Pressable 
+            onPress={() => router.replace('/')}
+            style={styles.backButtonCircle}
+          >
+            <ThemedText style={styles.headerEmoji}>←</ThemedText>
+          </Pressable>
+          <ThemedText style={styles.screenTitleText} themeColor="backgroundElement">
+            Quickly Analysis
+          </ThemedText>
+          <Pressable 
+            onPress={() => router.push('/notifications')}
+            style={styles.notificationBadgeContainer}
+          >
+            <View style={[styles.bellCircle, { backgroundColor: 'rgba(255,255,255,0.25)' }]}>
+              <ThemedText style={styles.bellEmoji}>🔔</ThemedText>
+            </View>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* ⚪ Scroll Container */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        style={styles.scrollView}
+      >
+        <View style={styles.contentPusher} />
+
+        {/* 📉 Analysis Stats Overview Card */}
+        <ThemedView type="backgroundElement" style={styles.analysisCard}>
+          <View style={styles.cardHeader}>
+            <ThemedText style={styles.cardTitle} themeColor="textSecondary">
+              Net Outflow Balance
+            </ThemedText>
+            <View style={styles.trendingBadge}>
+              <ThemedText style={styles.trendingText} themeColor="primaryDark">
+                ↑ 12% Last Week
+              </ThemedText>
+            </View>
+          </View>
+          
+          <ThemedText style={styles.totalBalanceAmt}>
+            {formatCurrency(135152.60)}
           </ThemedText>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
+          {/* Side-by-side positive/negative metrics */}
+          <View style={styles.subStatsRow}>
+            <View style={styles.subStatItem}>
+              <ThemedText style={styles.subStatLabel} themeColor="textSecondary">
+                Total Revenue
               </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
+              <ThemedText style={styles.subStatValue} themeColor="primaryDark">
+                +PKR 97,500.00
+              </ThemedText>
+            </View>
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+            <View style={[styles.subDivider, { backgroundColor: theme.border }]} />
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
+            <View style={styles.subStatItem}>
+              <ThemedText style={styles.subStatLabel} themeColor="textSecondary">
+                Total Expenses
+              </ThemedText>
+              <ThemedText style={styles.subStatValue} themeColor="danger">
+                -PKR 36,870.40
+              </ThemedText>
+            </View>
+          </View>
         </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+
+        {/* 📊 Segment Filters & Custom Double Bar Chart */}
+        <ThemedView type="backgroundElement" style={styles.chartCard}>
+          <View style={styles.chartHeaderRow}>
+            <ThemedText style={styles.chartTitle}>
+              Weekly Spending Flow
+            </ThemedText>
+            
+            {/* Quick magnify / calendar icon actions */}
+            <View style={styles.headerActionPills}>
+              <Pressable style={[styles.actionCircle, { backgroundColor: theme.backgroundSelected }]}>
+                <ThemedText style={styles.actionEmoji}>🔍</ThemedText>
+              </Pressable>
+              <Pressable style={[styles.actionCircle, { backgroundColor: theme.backgroundSelected }]}>
+                <ThemedText style={styles.actionEmoji}>📅</ThemedText>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Chart time filter pills */}
+          <View style={styles.chartFilterRow}>
+            {(['Daily', 'Weekly', 'Monthly', 'Yearly'] as const).map((filter) => {
+              const isActive = activeChartFilter === filter;
+              return (
+                <Pressable
+                  key={filter}
+                  onPress={() => setActiveChartFilter(filter)}
+                  style={[
+                    styles.chartPillButton,
+                    isActive 
+                      ? { backgroundColor: theme.primary } 
+                      : { backgroundColor: theme.backgroundSelected }
+                  ]}
+                >
+                  <ThemedText
+                    style={styles.chartPillText}
+                    themeColor={isActive ? 'backgroundElement' : 'text'}
+                  >
+                    {filter}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* 📊 High Fidelity Side-by-side Dual Bar Chart Component */}
+          <View style={styles.chartVisualContainer}>
+            <View style={styles.barsGrid}>
+              {weeklyChartData.map((item) => (
+                <View key={item.day} style={styles.chartBarGroup}>
+                  <View style={styles.barPairWrapper}>
+                    {/* Teal Income Bar */}
+                    <View 
+                      style={[
+                        styles.barSingleFill, 
+                        { height: `${item.income}%`, backgroundColor: theme.primary }
+                      ]} 
+                    />
+                    
+                    {/* Blue Expense Bar */}
+                    <View 
+                      style={[
+                        styles.barSingleFill, 
+                        { height: `${item.expense}%`, backgroundColor: theme.secondary }
+                      ]} 
+                    />
+                  </View>
+                  <ThemedText style={styles.barLabel} themeColor="textSecondary">
+                    {item.day}
+                  </ThemedText>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* Color Key Legend */}
+          <View style={styles.legendRow}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendIndicator, { backgroundColor: theme.primary }]} />
+              <ThemedText style={styles.legendText} themeColor="textSecondary">Income</ThemedText>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendIndicator, { backgroundColor: theme.secondary }]} />
+              <ThemedText style={styles.legendText} themeColor="textSecondary">Expenses</ThemedText>
+            </View>
+          </View>
+        </ThemedView>
+
+        {/* 📂 Categorized Expenditure Insights */}
+        <View style={styles.insightsHeader}>
+          <ThemedText style={styles.sectionHeading}>
+            Expenses Categories
+          </ThemedText>
+          <Pressable>
+            <ThemedText style={styles.seeAllText} themeColor="secondary">
+              See All
+            </ThemedText>
+          </Pressable>
+        </View>
+
+        <View style={styles.categoriesStatsList}>
+          {categoryStats.map((item) => (
+            <ThemedView key={item.id} type="backgroundElement" style={styles.categoryItemRow}>
+              <View style={[styles.miniBadgeCircle, { backgroundColor: item.bg }]}>
+                <ThemedText style={styles.badgeEmoji}>{item.emoji}</ThemedText>
+              </View>
+
+              <View style={styles.categoryInfoCol}>
+                <View style={styles.categoryTitleRow}>
+                  <ThemedText style={styles.categoryTitleText}>
+                    {item.title}
+                  </ThemedText>
+                  <ThemedText style={styles.categoryValueText} themeColor="danger">
+                    {formatCurrency(item.amount).replace('PKR ', '')}
+                  </ThemedText>
+                </View>
+
+                {/* Progress ratio tracker */}
+                <View style={styles.percentageIndicatorContainer}>
+                  <View style={[styles.ratioTrackBar, { backgroundColor: theme.backgroundSelected }]}>
+                    <View style={[styles.ratioFillBar, { width: `${item.percent}%`, backgroundColor: item.color }]} />
+                  </View>
+                  <ThemedText style={styles.percentText} themeColor="textSecondary">
+                    {item.percent}%
+                  </ThemedText>
+                </View>
+              </View>
+            </ThemedView>
+          ))}
+        </View>
+
+        {/* Extra spacing for Bottom Tab Bar overlap */}
+        <View style={{ height: BottomTabInset + Spacing.six }} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
+  mainContainer: {
     flex: 1,
   },
-  contentContainer: {
+  scrollView: {
+    flex: 1,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  },
+  scrollContent: {
+    paddingHorizontal: Spacing.four,
+  },
+  headerBlock: {
+    height: 180,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    paddingHorizontal: Spacing.four,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    zIndex: 1,
+  },
+  headerInfoRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  backButtonCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+  },
+  headerEmoji: {
+    fontSize: 20,
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  screenTitleText: {
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  notificationBadgeContainer: {
+    position: 'relative',
+  },
+  bellCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
+  bellEmoji: {
+    fontSize: 20,
   },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+  contentPusher: {
+    height: 125,
   },
-  centerText: {
-    textAlign: 'center',
+  analysisCard: {
+    borderRadius: 24,
+    padding: Spacing.four,
+    shadowColor: '#1A3E36',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 4,
+    marginBottom: Spacing.four,
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
+  cardHeader: {
     flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  trendingBadge: {
+    backgroundColor: '#EBFBF7',
+    paddingVertical: Spacing.half,
+    paddingHorizontal: Spacing.two,
+    borderRadius: 8,
+  },
+  trendingText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  totalBalanceAmt: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: '#1A3E36',
+    marginTop: Spacing.one,
+  },
+  subStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: Spacing.four,
+  },
+  subStatItem: {
+    flex: 1,
+  },
+  subStatLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginBottom: Spacing.half,
+  },
+  subStatValue: {
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  subDivider: {
+    width: 1,
+    height: 30,
+    marginHorizontal: Spacing.three,
+  },
+  chartCard: {
+    borderRadius: 24,
+    padding: Spacing.four,
+    shadowColor: '#1A3E36',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 4,
+    marginBottom: Spacing.four,
+  },
+  chartHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.three,
+  },
+  chartTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#1A3E36',
+  },
+  headerActionPills: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  actionCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.one,
+  },
+  actionEmoji: {
+    fontSize: 14,
+  },
+  chartFilterRow: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    marginBottom: Spacing.five,
+  },
+  chartPillButton: {
+    flex: 1,
+    paddingVertical: Spacing.one + Spacing.half,
+    borderRadius: 12,
     alignItems: 'center',
   },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+  chartPillText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
-  collapsibleContent: {
+  chartVisualContainer: {
+    height: 190,
+    justifyContent: 'flex-end',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2ECE9',
+    paddingBottom: Spacing.one,
+  },
+  barsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    height: '100%',
+  },
+  chartBarGroup: {
     alignItems: 'center',
+    flex: 1,
   },
-  imageTutorial: {
+  barPairWrapper: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    gap: 3,
+    height: '100%',
     width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
+    paddingBottom: Spacing.one,
   },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
+  barSingleFill: {
+    width: 8,
+    borderRadius: 4,
+    minHeight: 4,
+  },
+  barLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: Spacing.one,
+  },
+  legendRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Spacing.four,
+    marginTop: Spacing.three,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one + Spacing.half,
+  },
+  legendIndicator: {
+    width: 12,
+    height: 6,
+    borderRadius: 3,
+  },
+  legendText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  insightsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.three,
+    marginTop: Spacing.one,
+  },
+  sectionHeading: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#1A3E36',
+  },
+  seeAllText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  categoriesStatsList: {
+    gap: Spacing.two,
+  },
+  categoryItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.three,
+    borderRadius: 18,
+    shadowColor: '#1A3E36',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  miniBadgeCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeEmoji: {
+    fontSize: 20,
+  },
+  categoryInfoCol: {
+    flex: 1,
+    marginLeft: Spacing.three,
+    justifyContent: 'center',
+  },
+  categoryTitleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.one + Spacing.half,
+  },
+  categoryTitleText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1A3E36',
+  },
+  categoryValueText: {
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  percentageIndicatorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+  },
+  ratioTrackBar: {
+    flex: 1,
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  ratioFillBar: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  percentText: {
+    fontSize: 11,
+    fontWeight: '700',
+    minWidth: 28,
+    textAlign: 'right',
   },
 });

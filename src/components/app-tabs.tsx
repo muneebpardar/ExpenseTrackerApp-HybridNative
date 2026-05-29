@@ -5,28 +5,54 @@ import { Colors } from '@/constants/theme';
 
 export default function AppTabs() {
   const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+  const theme = scheme === 'dark' ? 'dark' : 'light';
+  const colors = Colors[theme];
+  const Tabs = NativeTabs as any;
 
   return (
-    <NativeTabs
+    <Tabs
       backgroundColor={colors.background}
       indicatorColor={colors.backgroundElement}
       labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
+      <Tabs.Trigger name="index">
+        <Tabs.Trigger.Label>Home</Tabs.Trigger.Label>
+        <Tabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/home.png')}
           renderingMode="template"
         />
-      </NativeTabs.Trigger>
+      </Tabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
+      <Tabs.Trigger name="explore">
+        <Tabs.Trigger.Label>Analysis</Tabs.Trigger.Label>
+        <Tabs.Trigger.Icon
           src={require('@/assets/images/tabIcons/explore.png')}
           renderingMode="template"
         />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+      </Tabs.Trigger>
+
+      <Tabs.Trigger name="transactions">
+        <Tabs.Trigger.Label>History</Tabs.Trigger.Label>
+        <Tabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/transactions.png')}
+          renderingMode="template"
+        />
+      </Tabs.Trigger>
+
+      <Tabs.Trigger name="categories">
+        <Tabs.Trigger.Label>Budgets</Tabs.Trigger.Label>
+        <Tabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/categories.png')}
+          renderingMode="template"
+        />
+      </Tabs.Trigger>
+
+      <Tabs.Trigger name="profile">
+        <Tabs.Trigger.Label>Profile</Tabs.Trigger.Label>
+        <Tabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/profile.png')}
+          renderingMode="template"
+        />
+      </Tabs.Trigger>
+    </Tabs>
   );
 }

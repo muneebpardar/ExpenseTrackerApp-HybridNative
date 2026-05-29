@@ -1,26 +1,34 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
+// @ts-ignore
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    primary: '#0ED3A3', // Teal/Mint green
+    primaryDark: '#0B9C78',
+    secondary: '#4A90E2', // Accent Blue
+    danger: '#FF8C8C', // Accent Red
+    text: '#1A3E36', // Charcoal Deep Teal
+    textSecondary: '#708A83', // Muted Gray-Teal
+    background: '#F5FBF9', // Soft pastel mint canvas
+    backgroundHeader: '#0ED3A3', // Header block color
+    backgroundElement: '#ffffff', // Card white blocks
+    backgroundSelected: '#E2F7F2', // Soft capsule tab bar bg
+    border: '#E2ECE9',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    primary: '#0ED3A3',
+    primaryDark: '#0B9C78',
+    secondary: '#4A90E2',
+    danger: '#FF8C8C',
+    text: '#FFFFFF',
+    textSecondary: '#A0B8B2',
+    background: '#0D1412',
+    backgroundHeader: '#121F1C',
+    backgroundElement: '#1A2925',
+    backgroundSelected: '#243A34',
+    border: '#2A3F39',
   },
 } as const;
 
@@ -28,13 +36,9 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -61,5 +65,6 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const BottomTabInset = Platform.select({ ios: 60, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
